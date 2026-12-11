@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XOXO — Tic-Tac-Toe</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #293548;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --x-color: #38bdf8;
+      --o-color: #fb7185;
+      --win-bg: rgba(34, 197, 94, 0.16);
+      --win-border: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 65%);
+      color: var(--text);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    h1 .x { color: var(--x-color); }
+    h1 .o { color: var(--o-color); }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select:focus-visible {
+      border-color: var(--x-color);
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .score-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .score-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .score-card.x-card .score-label { color: var(--x-color); }
+    .score-card.o-card .score-label { color: var(--o-color); }
+
+    .score-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 600;
+      min-height: 28px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .badge.X { color: var(--x-color); }
+    .badge.O { color: var(--o-color); }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      font-size: 2.75rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .cell:hover:not(:disabled) {
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+      border-color: #475569;
+    }
+
+    .cell:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .cell:disabled {
+      cursor: default;
+    }
+
+    .cell.X {
+      color: var(--x-color);
+    }
+
+    .cell.O {
+      color: var(--o-color);
+    }
+
+    .cell.pop span {
+      animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cell.win {
+      background: var(--win-bg);
+      border-color: var(--win-border);
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.2);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.45); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--x-color);
+      color: #082f49;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      background: #7dd3fc;
+    }
+
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1><span class="x">X</span><span class="o">O</span><span class="x">X</span><span class="o">O</span></h1>
+      <select id="modeSelect" aria-label="Game Mode">
+        <option value="pvp">2 Players</option>
+        <option value="ai-hard" selected>vs Bot (Hard)</option>
+        <option value="ai-easy">vs Bot (Easy)</option>
+      </select>
+    </header>
+
+    <section class="scoreboard" aria-label="Scoreboard">
+      <div class="score-card x-card">
+        <div class="score-label" id="labelX">Player X</div>
+        <div class="score-value" id="scoreX">0</div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">Draws</div>
+        <div class="score-value" id="scoreDraw">0</div>
+      </div>
+      <div class="score-card o-card">
+        <div class="score-label" id="labelO">Bot (O)</div>
+        <div class="score-value" id="scoreO">0</div>
+      </div>
+    </section>
+
+    <div class="status" id="status" aria-live="polite"></div>
+
+    <div class="board" id="board" role="grid" aria-label="Tic-Tac-Toe Board"></div>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="newRoundBtn" type="button">New Round</button>
+      <button class="btn btn-secondary" id="resetScoresBtn" type="button">Reset Scores</button>
+    </div>
+  </main>
+
+  <script>
+    const WIN_COMBOS = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // cols
+      [0, 4, 8], [2, 4, 6]             // diagonals
+    ];
+
+    const boardEl = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    const modeSelect = document.getElementById("modeSelect");
+    const scoreXEl = document.getElementById("scoreX");
+    const scoreOEl = document.getElementById("scoreO");
+    const scoreDrawEl = document.getElementById("scoreDraw");
+    const labelOEl = document.getElementById("labelO");
+    const newRoundBtn = document.getElementById("newRoundBtn");
+    const resetScoresBtn = document.getElementById("resetScoresBtn");
+
+    let board = Array(9).fill(null);
+    let currentPlayer = "X";
+    let gameOver = false;
+    let botThinking = false;
+    let botTimer = null;
+    let scores = { X: 0, O: 0, draw: 0 };
+
+    function createBoard() {
+      boardEl.innerHTML = "";
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cell";
+        cell.dataset.index = i;
+        cell.setAttribute("aria-label", `Row ${Math.floor(i / 3) + 1}, Column ${(i % 3) + 1}`);
+        cell.addEventListener("click", () => handleCellClick(i));
+        boardEl.appendChild(cell);
+      }
+    }
+
+    function getResult(b) {
+      for (const combo of WIN_COMBOS) {
+        const [a, c, d] = combo;
+        if (b[a] && b[a] === b[c] && b[a] === b[d]) {
+          return { winner: b[a], combo };
+        }
+      }
+      if (b.every(Boolean)) {
+        return { winner: "draw", combo: null };
+      }
+      return null;
+    }
+
+    function renderBoard(winCombo = null) {
+      const cells = boardEl.children;
+      for (let i = 0; i < 9; i++) {
+        const cell = cells[i];
+        const mark = board[i];
+        const currentMark = cell.dataset.mark || "";
+        if (mark) {
+          if (currentMark !== mark) {
+            cell.className = `cell ${mark} pop`;
+            cell.innerHTML = `<span>${mark}</span>`;
+            cell.dataset.mark = mark;
+          } else {
+            cell.className = `cell ${mark}`;
+          }
+          cell.disabled = true;
+          cell.setAttribute("aria-label", `Cell ${i + 1}: ${mark}`);
+        } else {
+          cell.className = "cell";
+          cell.innerHTML = "";
+          delete cell.dataset.mark;
+          cell.disabled = gameOver || botThinking;
+          cell.setAttribute("aria-label", `Row ${Math.floor(i / 3) + 1}, Column ${(i % 3) + 1}`);
+        }
+        if (winCombo && winCombo.includes(i)) {
+          cell.classList.add("win");
+        }
+      }
+    }
+
+    function updateStatus(result = null) {
+      if (result) {
+        if (result.winner === "draw") {
+          statusEl.textContent = "It's a draw!";
+        } else {
+          const isBot = modeSelect.value !== "pvp" && result.winner === "O";
+          const winnerText = isBot ? "Bot wins!" : `Player ${result.winner} wins!`;
+          statusEl.innerHTML = `<span class="badge ${result.winner}">${result.winner}</span> ${winnerText}`;
+        }
+        return;
+      }
+      const isBotTurn = modeSelect.value !== "pvp" && currentPlayer === "O";
+      statusEl.innerHTML = isBotTurn
+        ? `<span class="badge O">O</span> Bot is thinking...`
+        : `<span class="badge ${currentPlayer}">${currentPlayer}</span> Player ${currentPlayer}'s turn`;
+    }
+
+    function updateScores() {
+      scoreXEl.textContent = scores.X;
+      scoreOEl.textContent = scores.O;
+      scoreDrawEl.textContent = scores.draw;
+    }
+
+    function handleCellClick(index) {
+      if (gameOver || botThinking || board[index]) return;
+      makeMove(index, currentPlayer);
+
+      if (!gameOver && modeSelect.value !== "pvp" && currentPlayer === "O") {
+        botThinking = true;
+        renderBoard();
+        updateStatus();
+        botTimer = setTimeout(() => {
+          botTimer = null;
+          const move = modeSelect.value === "ai-hard" ? getBestMove(board) : getRandomMove(board);
+          botThinking = false;
+          if (move !== null && !gameOver) {
+            makeMove(move, "O");
+          }
+        }, 280);
+      }
+    }
+
+    function makeMove(index, player) {
+      board[index] = player;
+      const result = getResult(board);
+      if (result) {
+        gameOver = true;
+        if (result.winner === "draw") {
+          scores.draw++;
+        } else {
+          scores[result.winner]++;
+        }
+        updateScores();
+        renderBoard(result.combo);
+        updateStatus(result);
+      } else {
+        currentPlayer = player === "X" ? "O" : "X";
+        renderBoard();
+        updateStatus();
+      }
+    }
+
+    function getRandomMove(b) {
+      const empty = [];
+      for (let i = 0; i < 9; i++) {
+        if (!b[i]) empty.push(i);
+      }
+      if (!empty.length) return null;
+      return empty[Math.floor(Math.random() * empty.length)];
+    }
+
+    function minimax(b, depth, isMaximizing) {
+      const result = getResult(b);
+      if (result) {
+        if (result.winner === "O") return 10 - depth;
+        if (result.winner === "X") return depth - 10;
+        return 0;
+      }
+
+      if (isMaximizing) {
+        let best = -Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (!b[i]) {
+            b[i] = "O";
+            best = Math.max(best, minimax(b, depth + 1, false));
+            b[i] = null;
+          }
+        }
+        return best;
+      } else {
+        let best = Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (!b[i]) {
+            b[i] = "X";
+            best = Math.min(best, minimax(b, depth + 1, true));
+            b[i] = null;
+          }
+        }
+        return best;
+      }
+    }
+
+    function getBestMove(b) {
+      let bestScore = -Infinity;
+      let move = null;
+      for (let i = 0; i < 9; i++) {
+        if (!b[i]) {
+          b[i] = "O";
+          const score = minimax(b, 0, false);
+          b[i] = null;
+          if (score > bestScore) {
+            bestScore = score;
+            move = i;
+          }
+        }
+      }
+      return move;
+    }
+
+    function startNewRound() {
+      if (botTimer) {
+        clearTimeout(botTimer);
+        botTimer = null;
+      }
+      board = Array(9).fill(null);
+      currentPlayer = "X";
+      gameOver = false;
+      botThinking = false;
+      renderBoard();
+      updateStatus();
+    }
+
+    function resetAll() {
+      scores = { X: 0, O: 0, draw: 0 };
+      updateScores();
+      startNewRound();
+    }
+
+    modeSelect.addEventListener("change", () => {
+      labelOEl.textContent = modeSelect.value === "pvp" ? "Player O" : "Bot (O)";
+      resetAll();
+    });
+
+    newRoundBtn.addEventListener("click", startNewRound);
+    resetScoresBtn.addEventListener("click", resetAll);
+
+    createBoard();
+    startNewRound();
+  </script>
+</body>
+</html>
